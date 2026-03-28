@@ -221,8 +221,8 @@ def fetch_stock_data(stock: str) -> Dict:
                             articles = news_data['articles']
                             # Count articles with positive keywords
                             positive_count = sum(1 for article in articles if any(
-                                word in article.get('description', '').lower() or 
-                                word in article.get('title', '').lower()
+                                word in (article.get('description') or '').lower() or 
+                                word in (article.get('title') or '').lower()
                                 for word in ['surge', 'gain', 'up', 'bull', 'positive', 'strong']
                             ))
                             news_sentiment = min(0.9, 0.4 + (positive_count / max(1, len(articles))) * 0.5)

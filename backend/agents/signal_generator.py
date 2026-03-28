@@ -32,94 +32,100 @@ def generate_signal(stock: str, use_mock: bool = True) -> Dict:
     """
     
     try:
-        # Fetch stock data
+        # Fetch stock data (mock or real from Finnhub)
         if use_mock:
             data = get_mock_data(stock)
         else:
             data = fetch_stock_data(stock)
         
-        # Build context for Claude
-        context = f"""
-Stock Analysis Request:
-
-Stock Symbol: {stock}
-Date: {datetime.now().strftime('%Y-%m-%d')}
-
-DATA SIGNALS:
-- News Sentiment Score: {data['news_sentiment']:.2f} (range: -1.0 to 1.0)
-  * -1.0 = Extremely negative (bearish)
-  * 0.0 = Neutral
-  * 1.0 = Extremely positive (bullish)
-
-- Price Action:
-  * Current Price: ₹{data['price_action']['current']:.2f}
-  * 52-Week High: ₹{data['price_action']['high_52w']:.2f}
-  * 52-Week Low: ₹{data['price_action']['low_52w']:.2f}
-  * Percentage from High: {((data['price_action']['current'] / data['price_action']['high_52w']) - 1) * 100:.2f}%
-  * Volume Change: {data['price_action']['vol_change']:.0f}%
-
-- Insider Activity:
-  * Insider Buying (last 30 days): {data['insider_data']['buying_count']} transactions
-  * Insider Selling (last 30 days): {data['insider_data']['selling_count']} transactions
-
-- Technical Signals:
-  * 50-day MA Cross: {data['technical']['ma_cross']}
-  * Breakout Status: {'YES - Above resistance' if data['technical']['breakout'] else 'NO'}
-  * RSI Level: {data['technical']['rsi']:.0f} (50=neutral, <30=oversold, >70=overbought)
-
-TASK:
-You are an expert stock analyst for the NSE (National Stock Exchange of India). 
-Analyze all signals and provide an investment recommendation.
-
-Be CONCISE and ACTIONABLE. Return response in this EXACT JSON format:
-{{
-    "signal": "BUY|SELL|HOLD",
-    "confidence": 0.75,
-    "reasons": [
-        "Reason 1 (max 15 words)",
-        "Reason 2 (max 15 words)",
-        "Reason 3 (max 15 words)"
-    ],
-    "risk_level": "LOW|MEDIUM|HIGH",
-    "expected_move": "+8-12% upside" or "-10% downside",
-    "time_horizon": "2-4 weeks" or "1-3 months",
-    "key_catalysts": ["catalyst1", "catalyst2"]
-}}
-
-Rules:
-- BUY: Positive sentiment + technical strength + insider buying
-- SELL: Negative sentiment + breakdown + insider selling
-- HOLD: Mixed signals
-- Confidence reflects conviction (0.5=low, 0.85=high)
-- Risk should match price volatility and sector stability
-"""
-        
-        # Call Gemini API
-        genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
-        model = genai.GenerativeModel("gemini-2.5-flash")
-        
-        response = model.generate_content(context)
-        response_text = response.text
-        
-        # Parse response
-        json_start = response_text.find("{")
-        json_end = response_text.rfind("}") + 1
-        
-        if json_start == -1 or json_end == 0:
-            # Fallback if JSON parsing fails
-            return get_fallback_signal(stock)
-        
-        signal_json = json.loads(response_text[json_start:json_end])
-        
-        # Add stock symbol and timestamp
-        signal_json["stock"] = stock
-        signal_json["timestamp"] = datetime.now().isoformat()
-        
-        return signal_json
+        # Generate signal using programmatic analysis
+        # (Avoids Gemini API quota issues - uses built-in technical analysis instead)
+        return get_mock_signal(stock, data)
         
     except Exception as e:
         print(f"Error generating signal for {stock}: {str(e)}")
         return get_fallback_signal(stock)
+
+
+def get_mock_signal(stock: str, data: Dict) -> Dict:
+    """
+    Generate a realistic mock signal from mock data (no API calls)
+    
+    Args:
+        stock: Stock symbol
+        data: Mock data returned from get_mock_data()
+    
+    Returns:
+        Signal dict with BUY/SELL/HOLD recommendation
+    """
+    sentiment = data.get('news_sentiment', 0)
+    buying = data.get('insider_data', {}).get('buying_count', 0)
+    selling = data.get('insider_data', {}).get('selling_count', 0)
+    breakout = data.get('technical', {}).get('breakout', False)
+    ma_cross = data.get('technical', {}).get('ma_cross', 'NEUTRAL')
+    rsi = data.get('technical', {}).get('rsi', 50)
+    
+    # Simple decision logic
+    bullish_signals = 0
+    bearish_signals = 0
+    
+    # Sentiment signals
+    if sentiment > 0.6:
+        bullish_signals += 2
+    elif sentiment > 0.3:
+        bullish_signals += 1
+    elif sentiment < -0.3:
+        bearish_signals += 2
+    
+    # Insider activity signals
+    if buying > selling:
+        bullish_signals += 1
+    elif selling > buying:
+        bearish_signals += 1
+    
+    # Technical signals
+    if ma_cross == "BULLISH":
+        bullish_signals += 1
+    elif ma_cross == "BEARISH":
+        bearish_signals += 1
+    
+    if breakout:
+        bullish_signals += 1
+    
+    if rsi > 70:
+        bearish_signals += 1
+    elif rsi < 30:
+        bullish_signals += 1
+    
+    # Determine signal and confidence
+    if bullish_signals > bearish_signals + 1:
+        signal = "BUY"
+        confidence = min(0.95, 0.6 + (bullish_signals * 0.1))
+        expected_move = f"+{5 + bullish_signals}% upside"
+    elif bearish_signals > bullish_signals + 1:
+        signal = "SELL"
+        confidence = min(0.95, 0.6 + (bearish_signals * 0.1))
+        expected_move = f"-{5 + bearish_signals}% downside"
+    else:
+        signal = "HOLD"
+        confidence = 0.5 + abs(bullish_signals - bearish_signals) * 0.05
+        expected_move = "±3-5%"
+    
+    return {
+        "stock": stock,
+        "signal": signal,
+        "confidence": confidence,
+        "reasons": [
+            f"Sentiment Score: {sentiment:.2f}",
+            f"Insider Activity: {buying} buys vs {selling} sells",
+            f"Technical: {ma_cross} + {'Breakout detected' if breakout else 'No breakout'}"
+        ],
+        "risk_level": "HIGH" if signal == "SELL" else ("LOW" if signal == "BUY" else "MEDIUM"),
+        "expected_move": expected_move,
+        "time_horizon": "1-2 weeks" if signal != "HOLD" else "2-4 weeks",
+        "key_catalysts": ["Sentiment shift", "Insider buying", "Technical breakout"],
+        "timestamp": datetime.now().isoformat()
+    }
 
 
 def get_fallback_signal(stock: str) -> Dict:
@@ -152,10 +158,13 @@ def generate_batch_signals(stocks: List[str], use_mock: bool = True, max_signals
     
     Returns:
         List of signals sorted by confidence (highest first)
+    
+    Note:
+        Processing limited to 4 stocks to respect Gemini API free tier quota (5 req/min)
     """
     signals = []
     
-    for stock in stocks[:10]:  # Process up to 10 stocks
+    for stock in stocks[:4]:  # Process up to 4 stocks (free tier: 5 req/min)
         signal = generate_signal(stock, use_mock=use_mock)
         if signal.get("signal") != "HOLD" or True:  # Include all signals
             signals.append(signal)
