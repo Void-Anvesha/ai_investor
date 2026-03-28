@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-slate-900 text-white;
+}
+
+* {
+  @apply transition-colors duration-200;
+}
+
+.gradient-primary {
+  @apply bg-gradient-to-r from-blue-500 to-purple-600;
+}
+
+.gradient-success {
+  @apply bg-gradient-to-r from-green-500 to-emerald-600;
+}
+
+.gradient-danger {
+  @apply bg-gradient-to-r from-red-500 to-rose-600;
+}
+
+.gradient-warning {
+  @apply bg-gradient-to-r from-yellow-500 to-orange-600;
+}
+
+.card {
+  @apply rounded-lg border border-slate-700 bg-slate-800 p-6 shadow-lg;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-200;
+}
+
+.btn-primary {
+  @apply btn bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 active:scale-95;
+}
+
+.btn-secondary {
+  @apply btn border border-slate-600 bg-slate-700 px-4 py-2 text-white hover:bg-slate-600;
+}
+
+.badge {
+  @apply inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold;
+}
+
+.badge-success {
+  @apply badge bg-success-700 text-success-50;
+}
+
+.badge-danger {
+  @apply badge bg-danger-700 text-danger-50;
+}
+
+.badge-warning {
+  @apply badge bg-warning-700 text-warning-50;
+}
