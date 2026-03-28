@@ -95,7 +95,8 @@ def get_opportunities(limit: int = 5):
     """
     try:
         stocks = get_all_mock_stocks()
-        signals = generate_batch_signals(stocks, use_mock=True, max_signals=limit)
+        # use_mock=False fetches real Finnhub data with programmatic analysis
+        signals = generate_batch_signals(stocks, use_mock=False, max_signals=limit)
         
         if not signals:
             raise HTTPException(status_code=404, detail="No signals generated")
@@ -119,7 +120,8 @@ def get_single_signal(symbol: str):
         Signal for the specified stock
     """
     try:
-        signal = generate_signal(symbol.upper(), use_mock=True)
+        # use_mock=False fetches real Finnhub data with programmatic analysis
+        signal = generate_signal(symbol.upper(), use_mock=False)
         return signal
     
     except Exception as e:

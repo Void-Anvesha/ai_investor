@@ -12,8 +12,8 @@ export default function PortfolioPage() {
     <div className="space-y-8">
       {/* Header */}
       <div className="text-center py-8">
-        <h1 className="text-4xl font-bold text-white mb-2">Portfolio Intelligence</h1>
-        <p className="text-gray-400 max-w-2xl mx-auto">
+        <h1 className="text-4xl font-bold text-slate-900 mb-2">Portfolio Intelligence</h1>
+        <p className="text-slate-600 max-w-2xl mx-auto">
           Upload your stock holdings to analyze risk, diversification, and get AI-powered recommendations
         </p>
       </div>
@@ -27,7 +27,7 @@ export default function PortfolioPage() {
             {/* Back button */}
             <button
               onClick={() => setAnalysis(null)}
-              className="btn-secondary"
+              className="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-900 rounded-lg transition-all duration-200 hover:shadow-md active:scale-95 font-medium"
             >
               ← Analyze Different Portfolio
             </button>
@@ -36,11 +36,11 @@ export default function PortfolioPage() {
             <PortfolioAnalysis analysis={analysis} />
 
             {/* Disclaimer */}
-            <div className="p-4 rounded-lg bg-slate-800 border border-slate-700 flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-yellow-400 flex-shrink-0 mt-0.5" />
+            <div className="p-4 rounded-lg bg-blue-50 border border-blue-200 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm">
-                <p className="font-semibold text-white mb-1">Disclaimer</p>
-                <p className="text-gray-400">
+                <p className="font-semibold text-slate-900 mb-1">Disclaimer</p>
+                <p className="text-slate-700">
                   This analysis is for educational purposes only. Not financial advice. Past performance does not guarantee future results.
                   Always consult with a qualified financial advisor before making investment decisions.
                 </p>
