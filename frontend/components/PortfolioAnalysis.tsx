@@ -77,7 +77,7 @@ export function PortfolioAnalysis({ analysis }: PortfolioAnalysisProps) {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, value }) => `${name}: ${value.toFixed(1)}%`}
+                  label={({ name, value }) => `${name}: ${(value as number).toFixed(1)}%`}
                   outerRadius={80}
                   fill="#8884d8"
                   dataKey="value"
@@ -86,7 +86,7 @@ export function PortfolioAnalysis({ analysis }: PortfolioAnalysisProps) {
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(value) => `${value.toFixed(1)}%`} />
+                <Tooltip formatter={(value) => `${(value as number).toFixed(1)}%`} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -123,7 +123,7 @@ export function PortfolioAnalysis({ analysis }: PortfolioAnalysisProps) {
         </div>
 
         <div className="space-y-3">
-          {recommendations.map((rec, idx) => (
+          {recommendations.map((rec: string, idx: number) => (
             <div key={idx} className="p-3 rounded bg-teal-50 border border-teal-200">
               <p className="text-slate-900 text-sm">{rec}</p>
             </div>
@@ -140,7 +140,7 @@ export function PortfolioAnalysis({ analysis }: PortfolioAnalysisProps) {
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {recommendedTrades.slice(0, 2).map((trade) => (
+            {recommendedTrades.slice(0, 2).map((trade: any) => (
               <div key={trade.stock} className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 hover:shadow-md transition-shadow">
                 <div className="flex justify-between items-start mb-2">
                   <span className="font-bold text-slate-900 text-lg">{trade.stock}</span>
